@@ -1,0 +1,10 @@
+catboost
+scikit-learn
+pandas
+joblib
+numpy
+fastapi
+uvicorn
+pydantic
+matplotlib
+plotly
