@@ -13,7 +13,7 @@ import streamlit as st
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
-BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8000")
+BACKEND_URL = os.getenv("BACKEND_URL", "https://loan-predictor-k5sp.onrender.com")
 
 st.set_page_config(
     page_title="LoanPredict AI — Smart Loan Eligibility",
@@ -36,7 +36,7 @@ with open(CSS_PATH) as f:
 def check_backend_health() -> bool:
     """Check if the FastAPI backend is reachable."""
     try:
-        resp = requests.get(f"{BACKEND_URL}/health", timeout=3)
+        resp = requests.get(f"{BACKEND_URL}/health", timeout=10)
         return resp.status_code == 200 and resp.json().get("model_loaded", False)
     except Exception:
         return False
@@ -45,14 +45,14 @@ def check_backend_health() -> bool:
 def make_prediction(payload: dict) -> dict | None:
     """Send prediction request to backend."""
     try:
-        resp = requests.post(f"{BACKEND_URL}/predict", json=payload, timeout=10)
+        resp = requests.post(f"{BACKEND_URL}/predict", json=payload, timeout=60)
         if resp.status_code == 200:
             return resp.json()
         else:
             st.error(f"Backend error {resp.status_code}: {resp.json().get('detail', 'Unknown')}")
             return None
     except requests.ConnectionError:
-        st.error("<i class='fas fa-triangle-exclamation'></i> Cannot reach the backend. Make sure the FastAPI server is running.", icon="⚠️")
+        st.warning(" Backend is waking up... please wait 30–60 seconds and try again")
         return None
     except Exception as e:
         st.error(f"Request failed: {e}")
